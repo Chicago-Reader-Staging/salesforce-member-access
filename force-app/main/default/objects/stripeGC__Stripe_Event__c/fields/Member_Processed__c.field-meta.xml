@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Member_Processed__c</fullName>
+    <label>Member Processed</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>Set once the checkout Flow has applied this event. Another record with the same Stripe Event ID is then skipped, so a redelivery changes nothing.</description>
+</CustomField>

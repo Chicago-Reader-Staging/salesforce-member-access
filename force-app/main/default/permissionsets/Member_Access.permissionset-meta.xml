@@ -11,5 +11,8 @@
     <fieldPermissions><editable>true</editable><field>Membership__c.End_Date__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Contact.Stripe_Customer_IDs__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>stripeGC__Subscription__c.Member_Sync_Error__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>stripeGC__Stripe_Event__c.Member_Processed__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>stripeGC__Stripe_Event__c.Member_Alert_Sent__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>stripeGC__Stripe_Event__c.Member_Error__c</field><readable>true</readable></fieldPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Membership__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
 </PermissionSet>

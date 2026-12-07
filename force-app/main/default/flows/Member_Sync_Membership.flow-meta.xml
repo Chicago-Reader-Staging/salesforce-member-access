@@ -419,12 +419,12 @@
     <formulas>
         <name>fmFirstName</name>
         <dataType>String</dataType>
-        <expression>IF(CONTAINS({!fmFullName}, ' '), LEFT({!fmFullName}, FIND(' ', {!fmFullName}) - 1), '')</expression>
+        <expression>IF(CONTAINS({!fmFullName}, ' '), TRIM(LEFT({!fmFullName}, LEN({!fmFullName}) - LEN(TRIM(RIGHT(SUBSTITUTE({!fmFullName}, ' ', LPAD(' ', 100, ' ')), 100))))), '')</expression>
     </formulas>
     <formulas>
         <name>fmLastName</name>
         <dataType>String</dataType>
-        <expression>IF(CONTAINS({!fmFullName}, ' '), TRIM(MID({!fmFullName}, FIND(' ', {!fmFullName}) + 1, 255)), IF(ISBLANK({!fmFullName}), {!Get_Customer.stripeGC__Email__c}, {!fmFullName}))</expression>
+        <expression>IF(ISBLANK({!fmFullName}), {!Get_Customer.stripeGC__Email__c}, TRIM(RIGHT(SUBSTITUTE({!fmFullName}, ' ', LPAD(' ', 100, ' ')), 100)))</expression>
     </formulas>
     <formulas>
         <name>fmIdsHaveCustomer</name>
