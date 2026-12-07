@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>When Billing Sync creates or changes a Stripe Subscription (status, cancellation, end, customer or start), runs Member: Sync Membership for it. Edits to Member Sync Error alone do not start it, so a failure cannot loop.</description>
+    <environments>Default</environments>
+    <interviewLabel>Member On Stripe Subscription {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Member: On Stripe Subscription</label>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Sync_Membership</targetReference>
+        </connector>
+        <filterFormula>ISNEW() || ISCHANGED({!$Record.stripeGC__Status__c}) || ISCHANGED({!$Record.stripeGC__Cancel_At__c}) || ISCHANGED({!$Record.stripeGC__Cancel_At_Period_End__c}) || ISCHANGED({!$Record.stripeGC__Ended_At__c}) || ISCHANGED({!$Record.stripeGC__Customer_Id__c}) || ISCHANGED({!$Record.stripeGC__Start_Date__c})</filterFormula>
+        <object>stripeGC__Subscription__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Sync_Membership</name>
+        <label>Sync Membership</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Member_Sync_Membership</flowName>
+        <inputAssignments>
+            <name>subscriptionId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>

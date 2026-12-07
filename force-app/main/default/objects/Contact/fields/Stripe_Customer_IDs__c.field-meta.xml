@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stripe_Customer_IDs__c</fullName>
+    <label>Stripe Customer IDs</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>Every Stripe Customer ID mapped to this member on the site, separated by spaces. Text, not Long Text, so Flows can search it.</description>
+</CustomField>

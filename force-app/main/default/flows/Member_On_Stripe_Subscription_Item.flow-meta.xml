@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Billing Sync can save a Subscription before its items, when the Price is not yet known. When an item is created or its Price changes, runs Member: Sync Membership for its Subscription.</description>
+    <environments>Default</environments>
+    <interviewLabel>Member On Stripe Subscription Item {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Member: On Stripe Subscription Item</label>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Sync_Membership</targetReference>
+        </connector>
+        <filterFormula>NOT(ISBLANK({!$Record.stripeGC__Subscription__c})) &amp;&amp; (ISNEW() || ISCHANGED({!$Record.stripeGC__Price_Id__c}) || ISCHANGED({!$Record.stripeGC__Subscription__c}))</filterFormula>
+        <object>stripeGC__Subscription_Item__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Sync_Membership</name>
+        <label>Sync Membership</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Member_Sync_Membership</flowName>
+        <inputAssignments>
+            <name>subscriptionId</name>
+            <value>
+                <elementReference>$Record.stripeGC__Subscription__c</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>
