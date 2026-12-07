@@ -3,5 +3,5 @@
     <label>Default</label>
     <protected>false</protected>
     <values><field>Approved_Price_IDs__c</field><value xsi:type="xsd:string">price_1UifLMCXDJDxFRZhf0go56oO</value></values>
-    <values><field>Alert_Email__c</field><value xsi:nil="true"/></values>
+    <values><field>Alert_Email__c</field><value xsi:type="xsd:string">mthompson@chicagoreader.com</value></values>
 </CustomMetadata>
