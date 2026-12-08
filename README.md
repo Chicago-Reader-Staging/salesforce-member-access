@@ -11,8 +11,7 @@ The website side of the same route lives in the `chicago-reader-plugin` reposito
 
 | Folder | Contents |
 |---|---|
-| `flows` | The 5 **Member:** Flows |
-| `classes` | `MemberCheckoutEventParser` and its test |
+| `flows` | The 4 **Member:** Flows |
 | `objects` | The Membership object, the Member Access Setting metadata type, and fields added to Contact and to Stripe app objects |
 | `customMetadata` | The approved Price IDs and the alert email |
 | `applications`, `tabs`, `layouts` | The **Membership** app, its tab and the Memberships list on Contacts |

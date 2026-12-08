@@ -307,7 +307,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Add_Customer_Id</targetReference>
+            <targetReference>Update_Contact_From_Customer</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Missing</defaultConnectorLabel>
         <rules>
@@ -887,8 +887,9 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Add_Customer_Id</name>
-        <label>Add Customer Id</label>
+        <description>Links the Stripe Customer and refreshes the Contact from the customer record when the Contact was matched by email.</description>
+        <name>Update_Contact_From_Customer</name>
+        <label>Update Contact From Customer</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
@@ -909,6 +910,54 @@
             <field>Stripe_Customer_IDs__c</field>
             <value>
                 <elementReference>fmNewIds</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>FirstName</field>
+            <value>
+                <elementReference>fmFirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>LastName</field>
+            <value>
+                <elementReference>fmLastName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Email</field>
+            <value>
+                <elementReference>Get_Customer.stripeGC__Email__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingStreet</field>
+            <value>
+                <elementReference>fmMailingStreet</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingCity</field>
+            <value>
+                <elementReference>Get_Customer.stripeGC__Shipping_Address_City__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingState</field>
+            <value>
+                <elementReference>Get_Customer.stripeGC__Shipping_Address_State__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingPostalCode</field>
+            <value>
+                <elementReference>Get_Customer.stripeGC__Shipping_Address_Postal_Code__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingCountry</field>
+            <value>
+                <elementReference>Get_Customer.stripeGC__Shipping_Address_Country__c</elementReference>
             </value>
         </inputAssignments>
         <object>Contact</object>

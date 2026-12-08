@@ -30,7 +30,7 @@ Each open item needs an outcome before the route goes live. Decided items stay i
 | A Stripe email change updates Salesforce but never the WordPress login email. Each side keeps its own email. | Policy decision | Mike Thompson | Open | After sign-off |
 | J30: the $0 site renewal order. It follows the site's own date, 2027-12-08 for the test subscriptions. | Not testable on staging now | Mike Thompson | Blocked | On the renewal date, or on live |
 | J28: commenting. Comments are closed on every staging post. | Not testable on staging | Mike Thompson | Not run | If comments open |
-| The Stripe app fails on every `checkout.session.completed` event: its managed code logs "Attempt to de-reference a null object", line 152, and Salesforce stored none of the 22 checkout events Stripe sent. Stripe keeps retrying those deliveries. **Member: Checkout Completed Contact Upsert** has therefore never run; the other Flows create the same Contacts, names, Customer IDs and addresses. The 12 "Data Import Error" logs, line 37, come from the same managed code; 1 of them followed a failed checkout event by 3 seconds. | Investigation | Mike Thompson | Cause found; fix not chosen | After the fix |
+| An older duplicate Salesforce connector endpoint still subscribed to `checkout.session.completed`. The managed package rejected those deliveries before saving an event record, and both connector endpoints delivered every other event twice. The stale endpoint was deleted. The remaining endpoint excludes checkout events, and **Member: Sync Membership** now creates or updates the Contact from the synced Stripe Customer. A new-Contact test and an existing-Contact test both created one Active Membership and copied the complete name, email, Customer ID and two-line address. | Connector configuration | Mike Thompson | Resolved 2026-12-08 | Monitor the next live-like checkout |
 | The staging queue needs an admin to process it. A **Process queue** button is tracked in [NOI-116](https://linear.app/noisycreekwoo/issue/NOI-116). | Tooling | Mike Thompson | Not built | Not applicable |
 | The Salesforce repository has no CI check, no required review and no production deploy manifest. | Before a live Salesforce deploy | Mike Thompson | Open | Before the first live deploy |
 
@@ -132,6 +132,7 @@ The following tests are not journeys in the plan:
 
 ## Change log
 
+- 2026-12-08: Removed the stale duplicate Salesforce connector endpoint. Verified the customer/subscription route for both a new Contact and an existing Contact, then removed the unused checkout-event Flow and parser.
 - 2026-12-08: Traced the Stripe app errors to `checkout.session.completed`.
 - 2026-12-08: Reran the 7 journeys without IDs, J22, J27, J37, J40, J41, J43 and J45; all passed. Recorded the decisions on paying twice and account deletion.
 - 2026-12-08: First version, split from the runbook. Added evidence for each journey and the launch blockers table.
