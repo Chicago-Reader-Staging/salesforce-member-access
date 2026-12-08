@@ -452,6 +452,12 @@
         <expression>{!Get_Subscription.stripeGC__Customer_Id__c}</expression>
     </formulas>
     <formulas>
+        <description>Both shipping lines, on two lines as Salesforce shows a street, so an apartment number is kept.</description>
+        <name>fmMailingStreet</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Get_Customer.stripeGC__Shipping_Address_Line2__c}), {!Get_Customer.stripeGC__Shipping_Address_Line1__c}, {!ttStreet})</expression>
+    </formulas>
+    <formulas>
         <name>fmFullName</name>
         <dataType>String</dataType>
         <expression>TRIM({!Get_Customer.stripeGC__Full_Name__c})</expression>
@@ -459,12 +465,12 @@
     <formulas>
         <name>fmFirstName</name>
         <dataType>String</dataType>
-        <expression>IF(CONTAINS({!fmFullName}, ' '), TRIM(LEFT({!fmFullName}, LEN({!fmFullName}) - LEN(TRIM(RIGHT(SUBSTITUTE({!fmFullName}, ' ', LPAD(' ', 100, ' ')), 100))))), '')</expression>
+        <expression>IF(CONTAINS({!fmFullName}, ' '), LEFT({!fmFullName}, FIND(' ', {!fmFullName}) - 1), '')</expression>
     </formulas>
     <formulas>
         <name>fmLastName</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!fmFullName}), {!Get_Customer.stripeGC__Email__c}, TRIM(RIGHT(SUBSTITUTE({!fmFullName}, ' ', LPAD(' ', 100, ' ')), 100)))</expression>
+        <expression>IF(ISBLANK({!fmFullName}), {!Get_Customer.stripeGC__Email__c}, IF(CONTAINS({!fmFullName}, ' '), TRIM(MID({!fmFullName}, FIND(' ', {!fmFullName}) + 1, 255)), {!fmFullName}))</expression>
     </formulas>
     <formulas>
         <name>fmIdsHaveCustomer</name>
@@ -597,7 +603,7 @@
         <inputAssignments>
             <field>MailingStreet</field>
             <value>
-                <elementReference>Get_Customer.stripeGC__Shipping_Address_Line1__c</elementReference>
+                <elementReference>fmMailingStreet</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1047,6 +1053,12 @@
         </connector>
     </start>
     <status>Active</status>
+    <textTemplates>
+        <name>ttStreet</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{!Get_Customer.stripeGC__Shipping_Address_Line1__c}
+{!Get_Customer.stripeGC__Shipping_Address_Line2__c}</text>
+    </textTemplates>
     <textTemplates>
         <name>ttDuplicateBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>

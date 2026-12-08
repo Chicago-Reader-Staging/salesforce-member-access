@@ -13,8 +13,8 @@ private class MemberCheckoutEventParserTest {
         System.assertEquals('cs_1', r.sessionId);
         System.assertEquals('cus_1', r.customerId);
         System.assertEquals('jane.doe@example.com', r.email);
-        System.assertEquals('Jane Q', r.firstName);
-        System.assertEquals('Doe', r.lastName);
+        System.assertEquals('Jane', r.firstName);
+        System.assertEquals('Q Doe', r.lastName);
         System.assertEquals('1 Main St\nApt 2', r.street);
         System.assertEquals('US', r.country);
         System.assert(r.hasAddress);

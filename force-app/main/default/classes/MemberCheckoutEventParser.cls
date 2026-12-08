@@ -87,9 +87,13 @@ public with sharing class MemberCheckoutEventParser {
         }
         r.fullName = name;
         if (name != null) {
-            List<String> words = name.normalizeSpace().split(' ');
-            r.lastName = words.remove(words.size() - 1);
-            r.firstName = words.isEmpty() ? null : String.join(words, ' ');
+            // Same split as the site's Accounts::split_name(): the first word is the first name,
+            // the rest the last name, so a two-part last name stays whole. One word is the last
+            // name here, because Salesforce requires LastName.
+            String clean = name.normalizeSpace();
+            Integer space = clean.indexOf(' ');
+            r.firstName = space < 0 ? null : clean.substring(0, space);
+            r.lastName = space < 0 ? clean : clean.substring(space + 1);
         }
 
         String line1 = str(address.get('line1'));

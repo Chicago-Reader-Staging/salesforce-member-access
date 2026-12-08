@@ -75,7 +75,7 @@
     <formulas>
         <name>fmStreet</name>
         <dataType>String</dataType>
-        <expression>TRIM({!$Record.stripeGC__Shipping_Address_Line1__c} &amp; IF(ISBLANK({!$Record.stripeGC__Shipping_Address_Line2__c}), '', BR() &amp; {!$Record.stripeGC__Shipping_Address_Line2__c}))</expression>
+        <expression>IF(ISBLANK({!$Record.stripeGC__Shipping_Address_Line2__c}), {!$Record.stripeGC__Shipping_Address_Line1__c}, {!ttStreet})</expression>
     </formulas>
     <interviewLabel>Member On Stripe Customer {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Member: On Stripe Customer</label>
@@ -180,6 +180,12 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <textTemplates>
+        <name>ttStreet</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{!$Record.stripeGC__Shipping_Address_Line1__c}
+{!$Record.stripeGC__Shipping_Address_Line2__c}</text>
+    </textTemplates>
     <variables>
         <name>varCount</name>
         <dataType>Number</dataType>
