@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities><application>Membership</application><visible>true</visible></applicationVisibilities>
     <label>Member Access</label>
-    <description>Read and edit Memberships and the member fields on Contact.</description>
+    <description>Read and edit Memberships and the member fields on Contact, and open the Membership app.</description>
     <fieldPermissions><editable>true</editable><field>Membership__c.Contact__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Membership__c.Stripe_Subscription_ID__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Membership__c.Stripe_Status__c</field><readable>true</readable></fieldPermissions>
