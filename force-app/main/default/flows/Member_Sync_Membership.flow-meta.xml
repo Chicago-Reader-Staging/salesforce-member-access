@@ -194,6 +194,9 @@
         <label>Has Approved Price</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Unapproved_Membership</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Approved_Yes</name>
@@ -414,6 +417,28 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Unapproved_Is_Linked</name>
+        <label>Unapproved Is Linked</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Linked_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Unapproved_Membership.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Unapproved_Membership</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>Brings one Stripe subscription into Salesforce as a Membership. Runs only when the subscription has an approved Price. Finds the Contact by Stripe Customer ID, then by email, else creates it; when two Contacts match it changes neither and emails the alert address. Upserts the Membership by Stripe Subscription ID and sets Status from the plan's status table.</description>
     <environments>Default</environments>
     <formulas>
@@ -475,6 +500,12 @@
         <name>fmHasAlertEmail</name>
         <dataType>Boolean</dataType>
         <expression>NOT(ISBLANK({!Get_Setting.Alert_Email__c}))</expression>
+    </formulas>
+    <formulas>
+        <description>Access follows the print Price, as on the site: a billing Subscription without an approved Price is Lapsed, not Active.</description>
+        <name>fmUnapprovedStatus</name>
+        <dataType>String</dataType>
+        <expression>IF({!fmStatus} = 'Active', 'Lapsed', {!fmStatus})</expression>
     </formulas>
     <interviewLabel>Member Sync Membership {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Member: Sync Membership</label>
@@ -823,6 +854,32 @@
         <queriedFields>Id</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <description>A Subscription with no approved Price: find a Membership already linked to it, which lost its print Price.</description>
+        <name>Get_Unapproved_Membership</name>
+        <label>Get Unapproved Membership</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Unapproved_Is_Linked</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Record_Fault</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Stripe_Subscription_ID__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Subscription.stripeGC__Stripe_Id__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Membership__c</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Add_Customer_Id</name>
         <label>Add Customer Id</label>
@@ -951,6 +1008,36 @@
             </value>
         </inputAssignments>
         <object>stripeGC__Subscription__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Unapproved_Membership</name>
+        <label>Update Unapproved Membership</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Record_Fault</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Unapproved_Membership.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Stripe_Status__c</field>
+            <value>
+                <elementReference>Get_Subscription.stripeGC__Status__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <elementReference>fmUnapprovedStatus</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Membership__c</object>
     </recordUpdates>
     <start>
         <locationX>50</locationX>
