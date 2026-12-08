@@ -70,12 +70,69 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Address_Changed</name>
+        <label>Address Changed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Email_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Address_Changed_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fmAddressChanged</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Address</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Email_Changed</name>
+        <label>Email Changed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Email_Changed_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fmEmailChanged</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>When a Stripe Customer's shipping address changes (for example in the customer portal), copies it to the one Contact holding that Customer ID. With no match or more than one, changes nothing.</description>
     <environments>Default</environments>
     <formulas>
         <name>fmStreet</name>
         <dataType>String</dataType>
         <expression>IF(ISBLANK({!$Record.stripeGC__Shipping_Address_Line2__c}), {!$Record.stripeGC__Shipping_Address_Line1__c}, {!ttStreet})</expression>
+    </formulas>
+    <formulas>
+        <name>fmAddressChanged</name>
+        <dataType>Boolean</dataType>
+        <expression>(ISCHANGED({!$Record.stripeGC__Shipping_Address_Line1__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Line2__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_City__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_State__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Postal_Code__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Country__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>fmEmailChanged</name>
+        <dataType>Boolean</dataType>
+        <expression>ISCHANGED({!$Record.stripeGC__Email__c}) &amp;&amp; NOT(ISBLANK({!$Record.stripeGC__Email__c}))</expression>
     </formulas>
     <interviewLabel>Member On Stripe Customer {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Member: On Stripe Customer</label>
@@ -90,7 +147,7 @@
             <targetReference>Set_Target</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
-            <targetReference>Update_Address</targetReference>
+            <targetReference>Address_Changed</targetReference>
         </noMoreValuesConnector>
     </loops>
     <processMetadataValues>
@@ -128,6 +185,9 @@
         <label>Update Address</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Email_Changed</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -168,13 +228,35 @@
         </inputAssignments>
         <object>Contact</object>
     </recordUpdates>
+    <recordUpdates>
+        <description>The Contact mirrors the Stripe Customer's email, as the plan's data model sets out. The site keeps the login email and records a conflict instead.</description>
+        <name>Update_Email</name>
+        <label>Update Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varContactId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Email</field>
+            <value>
+                <elementReference>$Record.stripeGC__Email__c</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Contacts</targetReference>
         </connector>
-        <filterFormula>(ISCHANGED({!$Record.stripeGC__Shipping_Address_Line1__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Line2__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_City__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_State__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Postal_Code__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Country__c}))</filterFormula>
+        <filterFormula>((ISCHANGED({!$Record.stripeGC__Shipping_Address_Line1__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Line2__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_City__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_State__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Postal_Code__c}) || ISCHANGED({!$Record.stripeGC__Shipping_Address_Country__c})) || ISCHANGED({!$Record.stripeGC__Email__c}))</filterFormula>
         <object>stripeGC__Customer__c</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
