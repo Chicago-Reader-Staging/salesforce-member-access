@@ -134,6 +134,7 @@ The following tests are not journeys in the plan:
 ## Change log
 
 - 2026-12-08: Removed the stale duplicate Salesforce connector endpoint. Verified the customer/subscription route for both a new Contact and an existing Contact, then removed the unused checkout-event Flow and parser.
+- 2026-12-08: Rebuilt pull request #11 as member access only. The Stripe Account B removal, deploy changes and commit checks moved to pull requests #12, #13 and #14.
 - 2026-12-08: Decided that refunds, disputes and Stripe email changes keep access and the login as they are; J28 moves to the live site.
 - 2026-12-08: Ran a fresh Payment Link checkout after the checkout-event fix; removed the unused checkout-event fields.
 - 2026-12-08: Traced the Stripe app errors to `checkout.session.completed`.
