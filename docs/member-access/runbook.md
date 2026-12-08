@@ -29,12 +29,14 @@ Every journey, its expected result, its latest result and the evidence for it ar
 
 ## Before you start
 
-You need the following access. Ask Mike Thompson for each one:
+You need the following access:
 
-- A staging WordPress login with the Administrator role.
+- A staging WordPress login with the Administrator role. A staging administrator adds it in **Users > Add New User**.
 - The shared password for the staging site. The staging site asks for this password before it shows any page.
-- A Stripe login with access to the **Subscriptions Staging sandbox** account.
-- A Salesforce sandbox login with the **Member Access** permission set.
+- A Stripe login with access to the **Subscriptions Staging sandbox** account. A Stripe account administrator invites you in **Settings > Team and security**.
+- A Salesforce sandbox login with the **Member Access** permission set. A Salesforce administrator assigns the permission set in **Setup > Users**.
+- A terminal with `curl`, to process the staging queue.
+- The Salesforce CLI, `sf`, signed in to the sandbox, to clear Stripe app records. For the sign-in step, see the [README](../../README.md).
 
 ## How it works
 
@@ -138,7 +140,24 @@ A checkout tests the full route from the reader's side.
 
 Staging runs its queue only on request, through an admin route. After a checkout or any change in Stripe, the queue holds the new events until someone processes them.
 
-Ask Mike Thompson to process the queue. A **Process queue** button for the settings page is not built yet, and is tracked in [NOI-116](https://linear.app/noisycreekwoo/issue/NOI-116).
+A staging administrator processes the queue through the plugin's admin route. A **Process queue** button for the settings page is not built yet, and is tracked in [NOI-116](https://linear.app/noisycreekwoo/issue/NOI-116).
+
+To get an application password once, follow these steps:
+
+1. In wp-admin, open **Users > Profile**.
+2. In **Application Passwords**, enter a name, such as `staging queue`, and click **Add New Application Password**.
+3. Copy the password that WordPress shows. WordPress shows it only once.
+
+To process the queue, follow these steps:
+
+1. In a terminal, run the following command. Replace `USERNAME` with your WordPress username and `APP_PASSWORD` with the application password.
+
+   ```
+   curl -X POST -u "USERNAME:APP_PASSWORD" -H "Content-Type: application/json" -d '{"limit":50}' https://chicagoreader.newspackstaging.com/wp-json/chicago-reader/v1/member-access/run-queue
+   ```
+
+2. Read the `ran` number in the response. It counts the jobs that ran.
+3. Run the command again until `ran` is `0`. The queue is then empty.
 
 ## Check the result on staging
 
@@ -178,11 +197,11 @@ To test a renewal, follow these steps:
 1. In the Stripe sandbox Dashboard, search for **Test clocks**, and create a test clock.
 2. On the test clock, add a Customer with a test email and the `4242 4242 4242 4242` card.
 3. Add a Subscription to the **Chicago Reader Print Subscription** product at $100.00 per year.
-4. Ask Mike Thompson to process the staging queue. The site subscription becomes **Active**.
+4. [Process the staging queue](#process-the-staging-queue). The site subscription becomes **Active**.
 5. Optional: To test a failed renewal, change the Customer's default card to the always-declined card from the [Test cards](#test-cards) table.
 6. Advance the test clock one year and two hours. Stripe renews the Subscription and creates an invoice.
 7. Advance the test clock four more hours. Stripe tries to collect the invoice.
-8. Ask Mike Thompson to process the staging queue, then check staging and Salesforce.
+8. [Process the staging queue](#process-the-staging-queue), then check staging and Salesforce.
 
 A successful renewal leaves the site subscription **Active** and the Membership **Active**. A failed renewal puts the site subscription **On hold** and the Membership **Lapsed**.
 
@@ -192,7 +211,7 @@ A test clock moves only Stripe's time. The site's $0 renewal order follows the s
 
 ## Test a cancellation, refund or dispute
 
-Each of these actions starts in the Stripe sandbox Dashboard, on the test reader's Subscription or payment. After each action, ask Mike Thompson to process the staging queue, then check both systems.
+Each of these actions starts in the Stripe sandbox Dashboard, on the test reader's Subscription or payment. After each action, [process the staging queue](#process-the-staging-queue), then check both systems.
 
 | Action in Stripe | Site subscription | Member access | Salesforce Membership |
 |---|---|---|---|
@@ -214,7 +233,7 @@ To run a reconciliation on staging, follow these steps:
 
 1. In wp-admin, open **Settings > Member Access**.
 2. Click **Run reconciliation now**.
-3. Ask Mike Thompson to process the staging queue until the reconciliation finishes.
+3. [Process the staging queue](#process-the-staging-queue). The reconciliation runs in batches, so run the command until `ran` is `0`.
 4. Reload **Settings > Member Access**. The reconciliation status shows the number of Subscriptions checked, changed and failed.
 
 ## Verify
@@ -233,13 +252,13 @@ The following table lists problems found during testing:
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Staging shows no account after a checkout | The staging queue has not run | Ask Mike Thompson to process the queue |
+| Staging shows no account after a checkout | The staging queue has not run | [Process the staging queue](#process-the-staging-queue) |
 | An event shows on the failed list in **Settings > Member Access** | The event failed 5 times | Click **Retry** on that event |
 | Salesforce events stay **pending** | Stripe app sync settings were not saved after a reconnect | In the Stripe app's **Setup** tab, open **Sync Preferences** and click **Save** |
 | Salesforce sync logs show "Claimable sandbox request rate limit exceeded" | The Stripe app is connected with the sandbox's original key, which has lower rate limits | Connect the Stripe app with a secret key made in the Stripe Dashboard, or claim the sandbox |
 | Salesforce ignores a resent Stripe event | Salesforce already received that event ID | Make a new change in Stripe instead of resending |
 | A staging alert email lands in spam | Staging's DNS breaks the email signature | Mark the email as not spam; live email is not affected |
-| A reconciliation shows **Not finished** | The staging queue has not run | Ask Mike Thompson to process the queue |
+| A reconciliation shows **Not finished** | The staging queue has not run | [Process the staging queue](#process-the-staging-queue) |
 
 ## Clean up
 
@@ -249,12 +268,24 @@ Clean up in the following order. Stripe goes first, because the plugin recreates
 
 1. In the Stripe sandbox Dashboard, open **Customers**, and search for the test email. Delete each test Customer. Stripe cancels the Customer's Subscriptions.
 2. To remove a test clock, delete the test clock. Stripe deletes its Customers and Subscriptions.
-3. Ask Mike Thompson to process the staging queue. The site cancels the matching site subscriptions.
+3. [Process the staging queue](#process-the-staging-queue). The site cancels the matching site subscriptions.
 4. In wp-admin, open **Users**, and search for the test email. Delete each test user. WordPress deletes the user's site subscriptions with the account.
 5. In the Salesforce **Membership** app, open **Contacts**, and delete each test Contact. Its Memberships stay, with an empty **Contact** field.
 6. Open **Memberships**, and delete the Memberships with an empty **Contact** field.
 
-The Stripe app keeps its own copies of Stripe Customers, Subscriptions, events and sync logs in Salesforce. To clear those, ask Mike Thompson. He deletes them in bulk with the Salesforce CLI.
+The Stripe app keeps its own copies of Stripe events and sync logs in Salesforce. To clear them, follow these steps for each object, `stripeGC__Stripe_Event__c` and `stripeGC__Sync_Log__c`:
+
+1. Export the record IDs. This example uses the sync log object:
+
+   ```
+   sf data query --target-org reader-sandbox --query "SELECT Id FROM stripeGC__Sync_Log__c" --result-format csv > ids.csv
+   ```
+
+2. Delete those records in bulk:
+
+   ```
+   sf data delete bulk --target-org reader-sandbox --sobject stripeGC__Sync_Log__c --file ids.csv --wait 10
+   ```
 
 ## Reference
 
