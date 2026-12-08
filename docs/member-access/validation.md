@@ -129,10 +129,12 @@ The following tests are not journeys in the plan:
 | Approved Price removed from an active Subscription | Site on hold; Salesforce Lapsed | 2026-12-07 |
 | Stripe rate limit | Events retried after 1 and 2 minutes | 2026-12-08 |
 | Plugin deploy while the site is in use | No error pages during the swap | 2026-12-08 |
+| Payment Link checkout after the Salesforce checkout-event fix | Stripe `sub_1UkWsYCXDJDxFRZh64lidAeu`; site user 793, subscription 11072195, access; Salesforce M-000051 Active with name, Customer ID and address; no Stripe app errors | 2026-12-08 |
 
 ## Change log
 
 - 2026-12-08: Removed the stale duplicate Salesforce connector endpoint. Verified the customer/subscription route for both a new Contact and an existing Contact, then removed the unused checkout-event Flow and parser.
+- 2026-12-08: Ran a fresh Payment Link checkout after the checkout-event fix; removed the unused checkout-event fields.
 - 2026-12-08: Traced the Stripe app errors to `checkout.session.completed`.
 - 2026-12-08: Reran the 7 journeys without IDs, J22, J27, J37, J40, J41, J43 and J45; all passed. Recorded the decisions on paying twice and account deletion.
 - 2026-12-08: First version, split from the runbook. Added evidence for each journey and the launch blockers table.
