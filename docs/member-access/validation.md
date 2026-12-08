@@ -12,28 +12,24 @@ The project plan defines 58 journeys, J01 to J58. On 2026-12-08, the results sto
 
 | Result | Journeys |
 |---|---|
-| Passed | 53, of which 7 passed on 2026-12-07 without recorded IDs |
-| Failed | 2: J13 and J15 |
+| Passed | 56, of which 3 pass under decisions made on 2026-12-08: J13, J15 and J23 |
 | Blocked | 1: J30 |
 | Not run | 1: J28 |
-| Ran, with no agreed expected result | 1: J23 |
 
 All results come from staging, the Stripe sandbox and the Salesforce sandbox. Nothing has run on the live website or the live Salesforce org.
 
 ## Launch blockers and decisions
 
-Each item needs an outcome before the route goes live:
+Each open item needs an outcome before the route goes live. Decided items stay in the table as a record.
 
 | Item | Type | Owner | Status | Retest when |
 |---|---|---|---|---|
-| A member who deletes the site account keeps paying in Stripe, Salesforce stays Active, and the plugin creates a new account at the next renewal. Found in J23 and J50. | Launch blocker | Mike Thompson | Open | A fix is built |
-| The Payment Link lets a current member pay twice. Fix: Stripe's **Limit customers to one subscription** setting. The portal login page is on; the setting is not. | Launch blocker | Mike Thompson | Waiting on the Dashboard setting | The setting is on: rerun J13 and J15 |
+| A current member can pay on the Payment Link again and get a second subscription. Stripe's one-subscription setting is not used. | Decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
+| Deleting the website account does not cancel the print subscription. The member cancels in the Stripe customer portal. Until then, Stripe keeps billing, Salesforce stays Active, and the plugin recreates the account at the next renewal or reconciliation. Newspack's delete warning says recurring payments are cancelled, which does not apply to the print subscription. | Decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
 | A full refund or a dispute leaves access on. The project plan set this; the business has not signed off. | Policy decision | Mike Thompson | Open | After sign-off |
 | A Stripe email change updates Salesforce but never the WordPress login email. Each side keeps its own email. | Policy decision | Mike Thompson | Open | After sign-off |
-| J23: a deleted site account renews. The plan left the expected result open. | Policy decision | Mike Thompson | Open | After the account deletion fix |
 | J30: the $0 site renewal order. It follows the site's own date, 2027-12-08 for the test subscriptions. | Not testable on staging now | Mike Thompson | Blocked | On the renewal date, or on live |
 | J28: commenting. Comments are closed on every staging post. | Not testable on staging | Mike Thompson | Not run | If comments open |
-| 7 journeys passed on 2026-12-07 without recorded IDs: J22, J27, J37, J40, J41, J43 and J45. | Evidence gap | Mike Thompson | Open | Next test round |
 | 11 Salesforce sync logs from 2026-12-08 17:03 say "Data Import Error". The cause is unknown. | Investigation | Mike Thompson | Open | After investigation |
 | The staging queue needs an admin to process it. A **Process queue** button is tracked in [NOI-116](https://linear.app/noisycreekwoo/issue/NOI-116). | Tooling | Mike Thompson | Not built | Not applicable |
 | The Salesforce repository has no CI check, no required review and no production deploy manifest. | Before a live Salesforce deploy | Mike Thompson | Open | Before the first live deploy |
@@ -60,17 +56,17 @@ The following journeys start at the Payment Link:
 | J10 | Former recurring donor pays | Same account; cancelled donation unchanged | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkSm4CXDJDxFRZhAavRXyZn`; site user 776, subscription 11072180; Salesforce M-000034; donation subscription 11072172 |
 | J11 | Donor with a failed donation payment pays | Same account; donation still on hold | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkSmUCXDJDxFRZhl0jDHXoJ`; site user 777, subscription 11072181; Salesforce M-000035; donation subscription 11072173 |
 | J12 | Person with hand-added access pays | Hand-added subscription stays; Stripe-backed subscription added | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkSn1CXDJDxFRZhxJhwPtWb`; site user 778, subscription 11072182; Salesforce M-000036; hand-added subscription 11072176 |
-| J13 | Current member opens the Payment Link again | Stripe sends the person to the customer portal | No change | Failed | 2026-12-08 | Before the one-subscription setting. Payment Link opened with `riley.nakamura.qa@example.com`; full checkout shown |
+| J13 | Current member opens the Payment Link again | Checkout shown; paying again adds a second site subscription | Second Active Membership | Passed under the 2026-12-08 decision | 2026-12-08 | Payment Link opened with `riley.nakamura.qa@example.com`; full checkout shown. Two subscriptions for one person: J46 |
 | J14 | Former member pays again | Same account; new site subscription; old one stays cancelled | New Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkRmtCXDJDxFRZh3q0j1U6D`; site user 762, subscription 11072162; Salesforce M-000024; earlier subscription 11072158 |
-| J15 | Member with a failed payment opens the Payment Link | Stripe sends the person to the customer portal | No change | Failed | 2026-12-08 | Before the one-subscription setting. Same check as J13 |
+| J15 | Member with a failed payment opens the Payment Link | Checkout shown; paying again adds a second site subscription | Second Active Membership | Passed under the 2026-12-08 decision | 2026-12-08 | Same check as J13 |
 | J16 | Signed-in reader pays | Stays signed in; access on the next page | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkTdyCXDJDxFRZhwH8jRyqr`; site user 786, subscription 11072188; Salesforce M-000043 |
 | J17 | Reader signed in as email A pays with email B | Account A unchanged; new account for email B | Contact for email B | Passed | 2026-12-08 | Stripe `sub_1UkTf6CXDJDxFRZhjHLnRADm`; site user 788, subscription 11072189; Salesforce M-000044; account A is user 787 |
 | J18 | Reader with an account under email A pays with email B | New account for email B | Contact for email B | Passed | 2026-12-08 | Stripe `sub_1UkSnMCXDJDxFRZhTWHI3eCJ`; site user 783, subscription 11072183; Salesforce M-000037; account A is user 779 |
 | J19 | Reader pays with the same email in different capitals | Same account | One Contact | Passed | 2026-12-08 | Stripe `sub_1UkQsuCXDJDxFRZhqfxdHKQ5`; site user 759, subscription 11072156; Salesforce M-000019 |
 | J20 | Staff member pays with a staff email | Staff account unchanged; no site subscription; conflict reported | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkQsrCXDJDxFRZhf5STXQGX`; site user 758; Salesforce M-000018; conflict logged |
 | J21 | Author pays with the author email | Author account unchanged; no site subscription; conflict reported | Contact; Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkSnoCXDJDxFRZhPHhEnPa1`; site user 780; Salesforce M-000038; conflict logged |
-| J22 | Returning person gets a second Stripe Customer | Same account; second Customer ID linked | Same Contact; new Active Membership | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
-| J23 | Person who deleted the site account renews | Not decided | Membership stays Active | Ran | 2026-12-08 | Renewal created a new account; Salesforce Active. Stripe `sub_1UkSgSCXDJDxFRZhqsFi6ZQx`; site user 772, subscription 11072169; Salesforce M-000029; deleted user 770 |
+| J22 | Returning person gets a second Stripe Customer | Same account; second Customer ID linked | Same Contact; new Active Membership | Passed | 2026-12-08 | Former member Rowan Price; Stripe `sub_1UkW0YCXDJDxFRZh1gJGC0M0`, second Customer `cus_Vm48e0JiyjhoOM`; same site user 769, new subscription 11072193; same Contact with both Customer IDs, Salesforce M-000048 |
+| J23 | Person who deleted the site account renews | Same Stripe Subscription keeps billing; renewal creates a new account | Membership stays Active | Passed under the 2026-12-08 decision | 2026-12-08 | Renewal created a new account; Salesforce Active. Stripe `sub_1UkSgSCXDJDxFRZhqsFi6ZQx`; site user 772, subscription 11072169; Salesforce M-000029; deleted user 770 |
 
 ### Journeys after joining
 
@@ -81,7 +77,7 @@ The following journeys start with an existing member:
 | J24 | Member signs in with an emailed code | Signed in | Not applicable | Passed | 2026-12-08 | Stripe `sub_1UkTISCXDJDxFRZhJeSJz8MO`; site user 785, subscription 11072187; Salesforce M-000042 |
 | J25 | Member opens a sign-in link on another network | Newspack refuses the link; the code works | Not applicable | Passed | 2026-12-08 | User 785; sign-in link refused from another IP address |
 | J26 | Member signs in with a different email | No member access | Not applicable | Passed | 2026-12-08 | User 786 before it paid; paywall shown |
-| J27 | Member opens a gated post | Full post shown | Not applicable | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
+| J27 | Member opens a gated post | Full post shown | Not applicable | Passed | 2026-12-08 | Site user 785 signed in with an emailed code and saw the full gated post during J24 |
 | J28 | Member comments | Comment accepted | Not applicable | Not run | Not applicable | Comments closed on every staging post |
 | J29 | Member opens **My Account** | Subscription shows; no price, card or cancel option | Not applicable | Passed | 2026-12-08 | User 785, subscription 11072187 |
 | J30 | Renewal payment succeeds | $0 renewal order; access stays | Membership stays Active | Blocked | Not applicable | The $0 renewal runs on the site's own date, 2027-12-08. Stripe `sub_1UkPzjCXDJDxFRZhHXfXxNE8`; site user 755, subscription 11072152; Salesforce M-000014 |
@@ -91,20 +87,20 @@ The following journeys start with an existing member:
 | J34 | Subscription cancelled immediately in Stripe | Cancelled; access ends | Ended | Passed | 2026-12-08 | Stripe `sub_1UkRmtCXDJDxFRZh3q0j1U6D`; site user 762, subscription 11072162; Salesforce M-000024 |
 | J35 | Member cancels at the end of the period | Access stays until the period ends | Scheduled End filled | Passed | 2026-12-08 | Stripe `sub_1UkSgPCXDJDxFRZhGmss2UVE`; site user 769, subscription 11072166; Salesforce M-000028 |
 | J36 | Member undoes the cancellation | Access stays | Scheduled End cleared | Passed | 2026-12-08 | Stripe `sub_1UkSgVCXDJDxFRZh12plJ75x`; site user 771, subscription 11072168; Salesforce M-000030 |
-| J37 | Member changes the shipping address | WooCommerce address updated | Mailing address updated | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
+| J37 | Member changes the shipping address | WooCommerce address updated | Mailing address updated | Passed | 2026-12-08 | Stripe Customer `cus_Vlypha1k7SBHIm`, shipping changed to 1500 N Milwaukee Ave, Apt 4R; site user 760 WooCommerce shipping updated; Salesforce M-000016 Contact mailing street updated |
 | J38 | Member changes email in Stripe | Login email unchanged; conflict reported | Contact email updated | Passed | 2026-12-08 | Stripe `sub_1UkFIWCXDJDxFRZh6gX4Ws3k`; site user 751; Salesforce M-000008 |
 | J39 | Member changes the login email in **My Account** | Same account; access stays | Not applicable | Passed | 2026-12-08 | Stripe `sub_1UkTISCXDJDxFRZhJeSJz8MO`; site user 785, subscription 11072187; Salesforce M-000042 |
-| J40 | Payment fully refunded | Access stays | Stays Active | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
-| J41 | Payment disputed | Access stays | Stays Active | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
+| J40 | Payment fully refunded | Access stays | Stays Active | Passed | 2026-12-08 | Refund `re_3UkQsmCXDJDxFRZh1pTsozk0` of $100.00 on Stripe `sub_1UkQsmCXDJDxFRZhi34KrNHv`; site user 757, subscription 11072155 stays active; Salesforce M-000017 Active |
+| J41 | Payment disputed | Access stays | Stays Active | Passed | 2026-12-08 | Dispute `du_1UkW0CCXDJDxFRZhyt0yw4XM` on Stripe `sub_1UkW0DCXDJDxFRZhQkPERtnU`; site user 791, subscription 11072192 stays active; Salesforce M-000047 Active |
 | J42 | Price changed to another approved Price | Access stays | Stays Active | Passed | 2026-12-08 | Stripe `sub_1UkSgVCXDJDxFRZh12plJ75x`; site user 771, subscription 11072168; Salesforce M-000030 |
-| J43 | Stripe Customer deleted | Cancelled; access ends | Ended | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
+| J43 | Stripe Customer deleted | Cancelled; access ends | Ended | Passed | 2026-12-08 | Stripe Customer `cus_Vm48LdD0RRfOpO` deleted, Subscription `sub_1UkVzuCXDJDxFRZhUQubOghN`; site user 790, subscription 11072191 cancelled, paywall shown; Salesforce M-000046 Ended |
 | J44 | Site subscription cancelled by hand in wp-admin | Reconciliation restores access | No change | Passed | 2026-12-07 | Replaced with a new active subscription. Stripe `sub_1UkFIWCXDJDxFRZh6gX4Ws3k`; site user 751, subscription 11072144, replaced by 11072151 |
-| J45 | Hand-added subscription during a reconciliation | Left alone | Not applicable | Passed; IDs not recorded | 2026-12-07 | Retest to record IDs |
+| J45 | Hand-added subscription during a reconciliation | Left alone | Not applicable | Passed | 2026-12-08 | Hand-added site subscription 11072176, user 778, unchanged by the reconciliation of 2026-12-08 21:34: status active, last modified 18:04 |
 | J46 | One of two print subscriptions cancelled | Access stays | One Ended; one Active | Passed | 2026-12-07 | Stripe `sub_1UkFFmCXDJDxFRZh2vQ4BQMO`; site user 750, subscription 11072143; Salesforce M-000007; second Subscription `sub_1UkFSzCXDJDxFRZhOHDzWKW8`, Salesforce M-000011 |
 | J47 | Member who also donates cancels the donation | Member access stays | No change | Passed | 2026-12-08 | Stripe `sub_1UkSoGCXDJDxFRZhOQ5bV7Tu`; site user 781, subscription 11072184; Salesforce M-000039; donation subscription 11072174 |
 | J48 | Member who also donates loses the membership | Donation stays active; member access ends | Ended | Passed | 2026-12-08 | Stripe `sub_1UkSojCXDJDxFRZhMr5tW9rB`; site user 782, subscription 11072185; Salesforce M-000040; donation subscription 11072175 |
 | J49 | Former member rejoins | Same account; new site subscription | New Active Membership | Passed | 2026-12-08 | Stripe `sub_1UkRmtCXDJDxFRZh3q0j1U6D`; site user 762, subscription 11072162; Salesforce M-000024 |
-| J50 | Member deletes the account in **My Account** | Account removed | Stays Active | Passed | 2026-12-08 | Stripe keeps billing. Stripe `sub_1UkTj3CXDJDxFRZhl3Du8pky`; site user 789, subscription 11072190; Salesforce M-000045; user and subscription deleted |
+| J50 | Member deletes the account in **My Account** | Account removed | Stays Active | Passed | 2026-12-08 | Stripe keeps billing. Stripe `sub_1UkTj3CXDJDxFRZhl3Du8pky`; site user 789, subscription 11072190; Salesforce M-000045; user and subscription deleted. The 21:34 reconciliation then created user 792 and subscription 11072194 for the same Stripe Subscription |
 
 ### Journeys when something breaks
 
@@ -136,4 +132,5 @@ The following tests are not journeys in the plan:
 
 ## Change log
 
+- 2026-12-08: Reran the 7 journeys without IDs, J22, J27, J37, J40, J41, J43 and J45; all passed. Recorded the decisions on paying twice and account deletion.
 - 2026-12-08: First version, split from the runbook. Added evidence for each journey and the launch blockers table.

@@ -79,18 +79,11 @@ Stripe decides access. The website and Salesforce follow the Stripe Subscription
 
 A cancellation set for the end of the billing period leaves the Stripe status `active`. Access stays until the period ends, and Salesforce fills in **Scheduled End**.
 
-### One subscription per person
+### Paying again and cancelling
 
-Stripe's **Limit customers to one subscription** setting is meant to stop a current member from paying twice. The setting is not on yet, and journeys J13 and J15 still need a retest after it is on.
+A current member who opens the Payment Link again sees a normal checkout. If the member pays, Stripe creates a second Subscription, and the site and Salesforce each add a second record. This was decided on 2026-12-08.
 
-Once the setting is on, Stripe checks the email address at checkout. If that email already has a Subscription with the status `active`, `past_due`, `unpaid` or `paused`, Stripe sends the person to the customer portal instead of taking a payment.
-
-The setting depends on two parts:
-
-- The customer portal's login page. It is on in the sandbox. If the login page is off, Stripe turns the setting off.
-- The setting itself, at **Settings > Checkout and Payment Links > Subscriptions** in the Stripe Dashboard.
-
-Stripe matches on email only. A person who pays with a different email gets a second Subscription, as in journey J17.
+A member cancels the print subscription in the Stripe customer portal, from the [customer portal login](https://billing.stripe.com/p/login/test_00w5kCaCtfBo6LG4w05wI00). Deleting the website account in **My Account > Account settings > Delete account** does not cancel it. Stripe keeps billing, and at the next renewal the plugin creates a new website account for the same email.
 
 ### What the plugin does
 
