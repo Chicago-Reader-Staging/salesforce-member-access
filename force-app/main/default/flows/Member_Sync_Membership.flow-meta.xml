@@ -80,7 +80,7 @@
             <assignToReference>varCount</assignToReference>
             <operator>AssignCount</operator>
             <value>
-                <elementReference>Get_Contacts_By_Customer</elementReference>
+                <elementReference>Exact_Get_Contacts_By_Customer</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -149,6 +149,21 @@
             <targetReference>Loop_Email_Contact</targetReference>
         </connector>
     </assignments>
+    <collectionProcessors>
+        <description>Keeps only Contacts whose Stripe Customer IDs hold this ID as a whole word. The lookup's Contains also matches an ID that is part of a longer one.</description>
+        <name>Exact_Get_Contacts_By_Customer</name>
+        <label>Exact Get Contacts By Customer</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNextValueToReference>cur_Exact_Get_Contacts_By_Customer</assignNextValueToReference>
+        <collectionProcessorType>FilterCollectionProcessor</collectionProcessorType>
+        <collectionReference>Get_Contacts_By_Customer</collectionReference>
+        <conditionLogic>formula_evaluates_to_true</conditionLogic>
+        <formula>CONTAINS(' ' &amp; {!cur_Exact_Get_Contacts_By_Customer.Stripe_Customer_IDs__c} &amp; ' ', ' ' &amp; {!fmCustomerId} &amp; ' ')</formula>
+        <connector>
+            <targetReference>Count_By_Customer</targetReference>
+        </connector>
+    </collectionProcessors>
     <decisions>
         <name>Is_Item_Approved</name>
         <label>Is Item Approved</label>
@@ -482,7 +497,7 @@
         <label>Loop Customer Contact</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>Get_Contacts_By_Customer</collectionReference>
+        <collectionReference>Exact_Get_Contacts_By_Customer</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
             <targetReference>Use_Customer_Contact</targetReference>
@@ -738,7 +753,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Count_By_Customer</targetReference>
+            <targetReference>Exact_Get_Contacts_By_Customer</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Record_Fault</targetReference>
@@ -998,5 +1013,13 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>cur_Exact_Get_Contacts_By_Customer</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
     </variables>
 </Flow>

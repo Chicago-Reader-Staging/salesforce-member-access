@@ -10,13 +10,44 @@
             <assignToReference>varCount</assignToReference>
             <operator>AssignCount</operator>
             <value>
-                <elementReference>Get_Contacts</elementReference>
+                <elementReference>Exact_Get_Contacts</elementReference>
             </value>
         </assignmentItems>
         <connector>
             <targetReference>Exactly_One</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Set_Target</name>
+        <label>Set Target</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varContactId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Loop_Exact.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Exact</targetReference>
+        </connector>
+    </assignments>
+    <collectionProcessors>
+        <description>Keeps only Contacts whose Stripe Customer IDs hold this ID as a whole word. The lookup's Contains also matches an ID that is part of a longer one.</description>
+        <name>Exact_Get_Contacts</name>
+        <label>Exact Get Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNextValueToReference>cur_Exact_Get_Contacts</assignNextValueToReference>
+        <collectionProcessorType>FilterCollectionProcessor</collectionProcessorType>
+        <collectionReference>Get_Contacts</collectionReference>
+        <conditionLogic>formula_evaluates_to_true</conditionLogic>
+        <formula>CONTAINS(' ' &amp; {!cur_Exact_Get_Contacts.Stripe_Customer_IDs__c} &amp; ' ', ' ' &amp; {!$Record.stripeGC__Stripe_Id__c} &amp; ' ')</formula>
+        <connector>
+            <targetReference>Count_Contacts</targetReference>
+        </connector>
+    </collectionProcessors>
     <decisions>
         <name>Exactly_One</name>
         <label>Exactly One</label>
@@ -34,7 +65,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Address</targetReference>
+                <targetReference>Loop_Exact</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -48,6 +79,20 @@
     </formulas>
     <interviewLabel>Member On Stripe Customer {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Member: On Stripe Customer</label>
+    <loops>
+        <name>Loop_Exact</name>
+        <label>Loop Exact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Exact_Get_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Set_Target</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Update_Address</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
@@ -62,7 +107,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Count_Contacts</targetReference>
+            <targetReference>Exact_Get_Contacts</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -75,6 +120,7 @@
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Contact</object>
         <queriedFields>Id</queriedFields>
+        <queriedFields>Stripe_Customer_IDs__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -84,10 +130,10 @@
         <locationY>0</locationY>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>Stripe_Customer_IDs__c</field>
-            <operator>Contains</operator>
+            <field>Id</field>
+            <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.stripeGC__Stripe_Id__c</elementReference>
+                <elementReference>varContactId</elementReference>
             </value>
         </filters>
         <inputAssignments>
@@ -138,6 +184,21 @@
         <name>varCount</name>
         <dataType>Number</dataType>
         <scale>0</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>cur_Exact_Get_Contacts</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <name>varContactId</name>
+        <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
