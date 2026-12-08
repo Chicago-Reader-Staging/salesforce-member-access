@@ -303,7 +303,7 @@ The following table lists each system and where to open it:
 | Staging site | chicagoreader.newspackstaging.com | [Staging wp-admin](https://chicagoreader.newspackstaging.com/wp-admin/) |
 | Salesforce | Sandbox of the Fund for Alternative Journalism org | [Salesforce sandbox](https://thefundforalternativejournalism--events.sandbox.my.salesforce.com) |
 | Plugin code | `chicago-reader-plugin`, module `MemberAccess` | [Pull request #11](https://github.com/Chicago-Reader-Staging/chicago-reader-plugin/pull/11) |
-| Salesforce code and these docs | `salesforce-member-access`, private | [salesforce-member-access on GitHub](https://github.com/Chicago-Reader-Staging/salesforce-member-access) |
+| Salesforce code and these docs | `salesforce-member-access`, public | [salesforce-member-access on GitHub](https://github.com/Chicago-Reader-Staging/salesforce-member-access) |
 | Tracking | Linear NOI-95 | [NOI-95 in Linear](https://linear.app/noisycreekwoo/issue/NOI-95) |
 
 ### IDs

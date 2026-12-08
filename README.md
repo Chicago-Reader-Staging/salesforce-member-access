@@ -31,6 +31,6 @@ To deploy, follow these steps:
 The live Salesforce org has none of this project yet. Before the first live deploy, add these safeguards:
 
 - A CI workflow that runs the validate step on every pull request.
-- Pull request review before any merge to `main`. The organization's GitHub plan does not enforce branch protection on private repositories, so reviewers check this by hand.
+- Pull request review before any merge to `main`. Branch protection is not turned on for `main`, so reviewers check this by hand.
 - A deploy manifest, `package.xml`, that lists exactly what goes to the live org.
 - A comparison of the manifest's contents with the version tested in the sandbox.
