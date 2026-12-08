@@ -103,11 +103,12 @@ The Member Access module in the `chicago-reader-plugin` repository has these par
 
 This repository holds the following Flows:
 
-- **Member: Checkout Completed Contact Upsert**: on a completed checkout, copies the buyer's name, email, Stripe Customer ID and address to a Contact.
 - **Member: On Stripe Customer**: when a Stripe Customer's shipping address or email changes, copies the change to the matching Contact.
 - **Member: On Stripe Subscription**: when the Stripe app saves a Subscription, runs **Member: Sync Membership**.
 - **Member: On Stripe Subscription Item**: when the Stripe app saves a Subscription's Price, runs **Member: Sync Membership**.
-- **Member: Sync Membership**: creates or updates the Membership from the status rules. If two Contacts match, it changes neither and emails the alert address.
+- **Member: Sync Membership**: finds or creates the Contact, and copies the Stripe Customer's name, email, Customer ID and address to it. It then creates or updates the Membership from the status rules. If two Contacts match, it changes neither and emails the alert address.
+
+The Stripe app fails on `checkout.session.completed` events, so the Salesforce webhook endpoint does not subscribe to them. The Flows work from Customer and Subscription events only.
 
 ### How code reaches staging and live
 
@@ -284,6 +285,7 @@ The following table lists the IDs that tie the systems together:
 | Second approved Price, for journey J42 | `price_1UkShXCXDJDxFRZhw3HHEJsj` |
 | Payment Link | `plink_1UifLaCXDJDxFRZhO3kPBeco` |
 | Staging webhook endpoint | `we_1Uk6BeCXDJDxFRZhMECEEOGJ` |
+| Salesforce webhook endpoint, managed by the Stripe app | `we_1UkRfCCXDJDxFRZh574PHyba` |
 | Site product, **Chicago Reader Print Member** | `11072133` |
 | Access Control gate, **Print members (staging test)** | `11072138` |
 | Gated test post | `11071486` |
