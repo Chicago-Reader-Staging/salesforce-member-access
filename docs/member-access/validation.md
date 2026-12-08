@@ -26,10 +26,10 @@ Each open item needs an outcome before the route goes live. Decided items stay i
 |---|---|---|---|---|
 | A current member can pay on the Payment Link again and get a second subscription. Stripe's one-subscription setting is not used. | Decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
 | Deleting the website account does not cancel the print subscription. The member cancels in the Stripe customer portal. Until then, Stripe keeps billing, Salesforce stays Active, and the plugin recreates the account at the next renewal or reconciliation. Newspack's delete warning says recurring payments are cancelled, which does not apply to the print subscription. | Decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
-| A full refund or a dispute leaves access on. The project plan set this; the business has not signed off. | Policy decision | Mike Thompson | Open | After sign-off |
-| A Stripe email change updates Salesforce but never the WordPress login email. Each side keeps its own email. | Policy decision | Mike Thompson | Open | After sign-off |
+| A full refund or a dispute leaves access on. | Policy decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
+| A Stripe email change updates Salesforce but never the WordPress login email. Each side keeps its own email. | Policy decision | Mike Thompson | Decided 2026-12-08 | Not applicable |
 | J30: the $0 site renewal order. It follows the site's own date, 2027-12-08 for the test subscriptions. | Not testable on staging now | Mike Thompson | Blocked | On the renewal date, or on live |
-| J28: commenting. Comments are closed on every staging post. | Not testable on staging | Mike Thompson | Not run | If comments open |
+| J28: commenting. Comments are closed on every staging post. | Run on the live site | Mike Thompson | Not run | After the live launch, where comments are open |
 | An older duplicate Salesforce connector endpoint still subscribed to `checkout.session.completed`. The managed package rejected those deliveries before saving an event record, and both connector endpoints delivered every other event twice. The stale endpoint was deleted. The remaining endpoint excludes checkout events, and **Member: Sync Membership** now creates or updates the Contact from the synced Stripe Customer. A new-Contact test and an existing-Contact test both created one Active Membership and copied the complete name, email, Customer ID and two-line address. | Connector configuration | Mike Thompson | Resolved 2026-12-08 | Monitor the next live-like checkout |
 | The staging queue needs an admin to process it. A **Process queue** button is tracked in [NOI-116](https://linear.app/noisycreekwoo/issue/NOI-116). | Tooling | Mike Thompson | Not built | Not applicable |
 | The Salesforce repository has no CI check, no required review and no production deploy manifest. | Before a live Salesforce deploy | Mike Thompson | Open | Before the first live deploy |
@@ -78,7 +78,7 @@ The following journeys start with an existing member:
 | J25 | Member opens a sign-in link on another network | Newspack refuses the link; the code works | Not applicable | Passed | 2026-12-08 | User 785; sign-in link refused from another IP address |
 | J26 | Member signs in with a different email | No member access | Not applicable | Passed | 2026-12-08 | User 786 before it paid; paywall shown |
 | J27 | Member opens a gated post | Full post shown | Not applicable | Passed | 2026-12-08 | Site user 785 signed in with an emailed code and saw the full gated post during J24 |
-| J28 | Member comments | Comment accepted | Not applicable | Not run | Not applicable | Comments closed on every staging post |
+| J28 | Member comments | Comment accepted | Not applicable | Not run | Not applicable | Comments closed on every staging post; run on the live site after launch |
 | J29 | Member opens **My Account** | Subscription shows; no price, card or cancel option | Not applicable | Passed | 2026-12-08 | User 785, subscription 11072187 |
 | J30 | Renewal payment succeeds | $0 renewal order; access stays | Membership stays Active | Blocked | Not applicable | The $0 renewal runs on the site's own date, 2027-12-08. Stripe `sub_1UkPzjCXDJDxFRZhHXfXxNE8`; site user 755, subscription 11072152; Salesforce M-000014 |
 | J31 | Renewal payment fails | On hold; paywall shown | Lapsed | Passed | 2026-12-08 | Stripe `sub_1UkQvbCXDJDxFRZhePxvxatb`; site user 764, subscription 11072160; Salesforce M-000021 |
@@ -134,6 +134,7 @@ The following tests are not journeys in the plan:
 ## Change log
 
 - 2026-12-08: Removed the stale duplicate Salesforce connector endpoint. Verified the customer/subscription route for both a new Contact and an existing Contact, then removed the unused checkout-event Flow and parser.
+- 2026-12-08: Decided that refunds, disputes and Stripe email changes keep access and the login as they are; J28 moves to the live site.
 - 2026-12-08: Ran a fresh Payment Link checkout after the checkout-event fix; removed the unused checkout-event fields.
 - 2026-12-08: Traced the Stripe app errors to `checkout.session.completed`.
 - 2026-12-08: Reran the 7 journeys without IDs, J22, J27, J37, J40, J41, J43 and J45; all passed. Recorded the decisions on paying twice and account deletion.

@@ -221,7 +221,7 @@ Each of these actions starts in the Stripe sandbox Dashboard, on the test reader
 | Dispute the payment | Active | Yes | Active |
 | Delete the Customer | Cancelled | No | Ended |
 
-The refund and dispute results follow the project plan. The business has not signed off on them yet. For the open decision, see the [validation record](validation.md).
+A refund or a dispute leaves access on. This was decided on 2026-12-08.
 
 To create a dispute, pay with the dispute card from the [Test cards](#test-cards) table.
 
