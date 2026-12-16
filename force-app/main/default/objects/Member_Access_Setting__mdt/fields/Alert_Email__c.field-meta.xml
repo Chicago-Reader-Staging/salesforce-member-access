@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Alert_Email__c</fullName>
+    <label>Alert Email</label>
+    <type>Email</type>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <description>Where Flow failures and duplicate-Contact alerts are emailed. Blank sends nothing.</description>
+</CustomField>

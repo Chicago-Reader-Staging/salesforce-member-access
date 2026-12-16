@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Print members: Contacts, Memberships and the Stripe records they come from.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <label>Membership</label>
+    <navType>Standard</navType>
+    <tabs>standard-Contact</tabs>
+    <tabs>Membership__c</tabs>
+    <tabs>stripeGC__Subscription__c</tabs>
+    <tabs>stripeGC__Stripe_Event__c</tabs>
+    <tabs>stripeGC__Sync_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>
