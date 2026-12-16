@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Scheduled_End__c</fullName><label>Scheduled End</label><type>Date</type>
+    <description>When Stripe will end the subscription, if scheduled.</description>
+</CustomField>
