@@ -42,8 +42,6 @@ You need the following access:
 
 One payment in Stripe starts two separate paths. The website and Salesforce each read the payment from Stripe on their own. Neither one sends data to the other.
 
-Everything in this runbook runs on staging, the Stripe sandbox and the Salesforce sandbox. Nothing has been deployed to the live website or the live Salesforce org.
-
 ### The website path
 
 1. A reader pays on the Payment Link. Stripe creates a Customer and a Subscription.
@@ -61,15 +59,11 @@ Everything in this runbook runs on staging, the Stripe sandbox and the Salesforc
 
 ### Money flow
 
-The reader's payment of $100.00 a year goes to the print Stripe account and stays there. On staging, that account is the Stripe sandbox, so no real money moves.
-
-The website never holds money. Its site subscription is $0, and its renewal orders are $0. WooCommerce records no revenue from print members.
-
-Salesforce records no amounts on the Membership. The Stripe app copies Stripe invoices and charges into Salesforce for reference.
+The reader's payment of $100.00 a year goes to the print Stripe account and stays there. On staging, that account is the Stripe sandbox, so no real money moves. Newspack does not manage subscribers payments like it does for donors. The subscriber has a "$0 complimentary" product that unlocks Access content gates. Its site subscription is $0, and its renewal orders are $0. WooCommerce records no revenue from print members.
 
 ### Status rules
 
-Stripe decides access. The website and Salesforce follow the Stripe Subscription's status, as the following table shows:
+Newspack and Salesforce follow the Stripe Subscription's status, as the following table shows:
 
 | Stripe status | Site subscription | Member access | Salesforce Membership |
 |---|---|---|---|
@@ -83,7 +77,7 @@ A cancellation set for the end of the billing period leaves the Stripe status `a
 
 ### Paying again and cancelling
 
-A current member who opens the Payment Link again sees a normal checkout. If the member pays, Stripe creates a second Subscription, and the site and Salesforce each add a second record. This was decided on 2026-12-08.
+A current member who opens the Payment Link again sees a normal checkout. If the member pays, Stripe creates a second Subscription, and the site and Salesforce each add a second record. 
 
 A member cancels the print subscription in the Stripe customer portal, from the [customer portal login](https://billing.stripe.com/p/login/test_00w5kCaCtfBo6LG4w05wI00). Deleting the website account in **My Account > Account settings > Delete account** does not cancel it. Stripe keeps billing, and at the next renewal the plugin creates a new website account for the same email.
 
