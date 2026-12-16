@@ -1,6 +1,6 @@
 # Salesforce member access
 
-This Salesforce DX project turns print subscriptions in Stripe into Memberships on Salesforce Contacts. The Stripe app in Salesforce copies Stripe data into Salesforce. The Flows in this project read that data and keep each Contact's Membership in line with Stripe.
+This Salesforce project turns print subscriptions in Stripe into Memberships on Salesforce Contacts. The Stripe app in Salesforce copies Stripe data into Salesforce. The Flows in this project read that data and keep each Contact's Membership in line with Stripe.
 
 The website side of the same route lives in the `chicago-reader-plugin` repository. This repository also holds the docs for both sides:
 
